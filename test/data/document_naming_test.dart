@@ -81,6 +81,25 @@ void main() {
           'Rent_receipt_March2026');
     });
 
+    test('keeps letters and digits of every script', () {
+      expect(exportFileName('Café menu', now: now), 'Café_menu');
+      expect(exportFileName('Zażółć gęślą', now: now), 'Zażółć_gęślą');
+      expect(exportFileName('发票 2026', now: now), '发票_2026');
+      expect(exportFileName('Παραστατικό', now: now), 'Παραστατικό');
+      // Vowel signs are combining marks, not letters.
+      expect(exportFileName('रसीद', now: now), 'रसीद');
+    });
+
+    test('names that differ only in non-ASCII letters stay different', () {
+      expect(exportFileName('发票 2026', now: now),
+          isNot(exportFileName('收据 2026', now: now)));
+    });
+
+    test('still strips punctuation from a non-ASCII name', () {
+      expect(exportFileName('Zażółć: gęślą/jaźń', now: now),
+          'Zażółć_gęśląjaźń');
+    });
+
     test('falls back when a chosen name survives stripping as nothing', () {
       expect(exportFileName('///', now: now), defaultDocumentName(now));
     });

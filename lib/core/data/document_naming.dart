@@ -57,12 +57,15 @@ bool isGeneratedDocumentName(String name) =>
 /// unnamed document exports under its own name rather than a second
 /// timestamp minted at the moment of export.
 ///
-/// The only change is stripping what a filesystem would object to.
-/// [defaultDocumentName] is a fallback for the one case that leaves
+/// The only change is stripping what a filesystem would object to:
+/// punctuation. Letters, marks and digits of every script are kept, so
+/// `Café` and `发票 2026` still say what they are — and two documents
+/// whose names differ only in such characters do not export to the same
+/// file. [defaultDocumentName] is a fallback for the one case that leaves
 /// nothing behind: a name made entirely of punctuation.
 String exportFileName(String documentName, {DateTime? now}) {
   final cleaned = documentName
-      .replaceAll(RegExp(r'[^A-Za-z0-9 _-]'), '')
+      .replaceAll(RegExp(r'[^\p{L}\p{M}\p{N} _-]', unicode: true), '')
       .trim()
       .replaceAll(RegExp(r'\s+'), '_');
   return cleaned.isEmpty ? defaultDocumentName(now ?? DateTime.now()) : cleaned;
